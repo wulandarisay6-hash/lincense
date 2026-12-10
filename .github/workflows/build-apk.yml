@@ -19,14 +19,16 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
-    - name: Make gradlew executable
-      run: chmod +x android-client/gradlew || true
+    # Menggunakan action khusus untuk set versi Gradle ke 8.2
+    - name: Setup Gradle 8.2
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        gradle-version: 8.2
 
     - name: Build with Gradle
       run: |
         cd android-client
-        gradle wrapper --gradle-version 8.2
-        ./gradlew assembleDebug
+        gradle assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
