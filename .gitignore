@@ -6,3 +6,17 @@ database/*.db
 storage/uploads/*
 storage/gallery/*
 .DS_Store
+
+# Android Build Files
+android-client/.gradle/
+android-client/build/
+android-client/app/build/
+android-client/local.properties
+*.apk
+
+# Android Build Files
+android-client/.gradle/
+android-client/build/
+android-client/app/build/
+android-client/local.properties
+*.apk
