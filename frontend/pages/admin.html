@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - NEXUS CONTROL</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { background-color: var(--bg-dark); padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .card { padding: 2rem; border-radius: 10px; margin-bottom: 2rem; background: var(--glass-bg); border: 1px solid var(--glass-border); }
+        .card h2 { color: var(--neon-purple); margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; }
+        .form-group { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .form-group select, .form-group input { padding: 10px; border-radius: 5px; border: 1px solid var(--neon-purple); background: rgba(0,0,0,0.5); color: white; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .table th { color: var(--neon-purple); }
+        .key-text { font-family: monospace; color: #00ff88; font-weight: bold; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue);">ADMIN PANEL</h1>
+            <button class="btn-glow" onclick="window.location.href='/dashboard'">Kembali ke Dashboard</button>
+        </div>
+
+        <div class="card">
+            <h2>Generate License Key</h2>
+            <div class="form-group">
+                <select id="plan">
+                    <option value="PREMIUM_1M">PREMIUM 1 MONTH</option>
+                    <option value="LIFETIME">PREMIUM LIFETIME</option>
+                </select>
+                <input type="number" id="device-limit" value="3" min="1" max="10" placeholder="Device Limit">
+                <input type="number" id="expires-days" value="30" placeholder="Expires (Days)" title="Biarkan kosong untuk Lifetime">
+                <button class="btn-glow" onclick="generateLicense()" id="gen-btn">Generate</button>
+            </div>
+            <p id="gen-result" style="margin-top: 1rem; color: #00ff88; font-weight: bold; font-size: 1.2rem;"></p>
+        </div>
+
+        <div class="card">
+            <h2>All Licenses</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Plan</th>
+                        <th>License Key</th>
+                        <th>User ID</th>
+                        <th>Limit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="license-table">
+                    <tr><td colspan="5">Memuat data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

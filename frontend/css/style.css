@@ -1,0 +1,78 @@
+:root {
+    --bg-dark: #0a0a16;
+    --neon-blue: #00f3ff;
+    --neon-purple: #b026ff;
+    --text-light: #e0e0e0;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    overflow-x: hidden;
+    background-image: radial-gradient(circle at 15% 50%, rgba(176, 38, 255, 0.15), transparent 25%),
+                      radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.15), transparent 25%);
+}
+
+#particles-js {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+    background: url('https://cdn.pixabay.com/photo/2016/11/29/05/45/astronomy-1867616_1280.jpg') no-repeat center center/cover;
+    opacity: 0.1; filter: blur(5px);
+}
+
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.navbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 5%; position: fixed; width: 100%; top: 0; z-index: 100;
+}
+.logo { font-size: 1.5rem; font-weight: bold; letter-spacing: 2px; }
+.logo span { color: var(--neon-blue); }
+.nav-links a { color: var(--text-light); text-decoration: none; margin-left: 2rem; transition: 0.3s; }
+.nav-links a:hover { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
+
+.hero {
+    height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 0 20px;
+}
+.hero-content h1 { font-size: 3rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 5px; text-shadow: 0 0 20px var(--neon-blue); }
+.subtitle { font-size: 1.2rem; margin-bottom: 2rem; color: #aaa; max-width: 600px; }
+.hero-buttons button { margin: 0 10px; }
+
+.btn-glow {
+    padding: 12px 30px; border: none; border-radius: 5px;
+    background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+    color: white; font-weight: bold; cursor: pointer;
+    box-shadow: 0 0 15px var(--neon-blue); transition: 0.3s; text-decoration: none;
+}
+.btn-glow:hover { transform: scale(1.05); box-shadow: 0 0 25px var(--neon-purple); }
+.btn-outline {
+    padding: 12px 30px; border: 2px solid var(--neon-blue); border-radius: 5px;
+    background: transparent; color: var(--neon-blue); font-weight: bold; cursor: pointer; transition: 0.3s;
+}
+.btn-outline:hover { background: rgba(0, 243, 255, 0.1); }
+.w-full { width: 100%; margin-top: 10px; }
+
+.auth-container {
+    min-height: 50vh; display: flex; align-items: center; justify-content: center; padding: 2rem;
+}
+.auth-box { width: 100%; max-width: 400px; padding: 2rem; border-radius: 10px; }
+.auth-box h2 { text-align: center; margin-bottom: 1.5rem; color: var(--neon-blue); }
+.input-group { margin-bottom: 1rem; }
+.input-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #ccc; }
+.input-group input {
+    width: 100%; padding: 10px; border-radius: 5px; border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.3); color: white; outline: none; transition: 0.3s;
+}
+.input-group input:focus { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 243, 255, 0.5); }
+.toggle-auth { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+.toggle-auth a { color: var(--neon-purple); text-decoration: none; }

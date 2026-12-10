@@ -1,0 +1,57 @@
+
+from functools import lru_cache
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    # Application
+    APP_NAME: str = "NEXUS CONTROL ULTIMATE"
+    APP_ENV: str = "development"
+    APP_SECRET: str = "insecure-dev-secret-change-me"
+
+    # Database - MariaDB
+    DATABASE_URL: str = "mysql+asyncmy://"
+
+    # Authentication / JWT
+    JWT_SECRET: str = "insecure-dev-jwt-change-me"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+
+    # Telegram
+    TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_ADMIN_ID: int = 0
+
+    # Server
+    SERVER_HOST: str = "0.0.0.0"
+    SERVER_PORT: int = 8000
+    PUBLIC_BASE_URL: str = "http://localhost:8000"
+    WEBSOCKET_URL: str = "ws://localhost:8000"
+
+    # Upload
+    MAX_UPLOAD_SIZE_MB: int = 50
+
+    # Security
+    RATE_LIMIT_PER_MINUTE: int = 60
+
+    # Device
+    DEVICE_HEARTBEAT_TIMEOUT_SECONDS: int = 90
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV.lower() == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

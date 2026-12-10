@@ -1,0 +1,8 @@
+{
+  "name": "nexus-control-backend",
+  "version": "1.0.0",
+  "description": "NEXUS CONTROL ULTIMATE Backend",
+  "scripts": {
+    "start": "bash scripts/start.sh"
+  }
+}
