@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -26,7 +27,10 @@ class NexusService : Service() {
 
         startForeground(1, buildNotification("NEXUS Aktif", "Menghubungkan ke server..."))
         
-        wsManager = WebSocketManager(serverUrl, token)
+        // Inisialisasi WebSocketManager dengan Callback untuk perintah
+        wsManager = WebSocketManager(serverUrl, token) { commandJson ->
+            handleIncomingCommand(commandJson)
+        }
         wsManager.connect()
         isRunning = true
 
@@ -34,24 +38,50 @@ class NexusService : Service() {
         return START_STICKY
     }
 
+    private fun handleIncomingCommand(json: JSONObject) {
+        val action = json.optString("action")
+        Log.d("NexusWS", "Menjalankan perintah dari server: $action")
+        
+        when (action) {
+            "GET_BATTERY" -> {
+                val batteryPct = getBatteryLevel()
+                val response = JSONObject().apply {
+                    put("type", "command_response")
+                    put("action", "GET_BATTERY")
+                    put("result", "Baterai saat ini: $batteryPct%")
+                }
+                wsManager.sendMessage(response.toString())
+                updateNotification("NEXUS Aktif", "Perintah GET_BATTERY dieksekusi")
+            }
+            "PING" -> {
+                wsManager.sendMessage("""{"type": "command_response", "action": "PING", "result": "PONG"}""")
+            }
+            else -> {
+                wsManager.sendMessage("""{"type": "command_response", "action": "$action", "error": "Perintah tidak dikenal"}""")
+            }
+        }
+    }
+
+    private fun getBatteryLevel(): Int {
+        val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        return if (scale > 0) (level * 100 / scale.toFloat()).toInt() else 0
+    }
+
     private fun startTelemetryLoop() {
         serviceScope.launch {
             while (isRunning) {
                 try {
-                    val batteryIntent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                    val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-                    val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-                    val batteryPct = if (scale > 0) (level * 100 / scale.toFloat()).toInt() else 0
-
                     val telemetryJson = JSONObject().apply {
                         put("type", "telemetry")
-                        put("battery_level", batteryPct)
+                        put("battery_level", getBatteryLevel())
                         put("network_type", "Active")
                         put("uptime_seconds", android.os.SystemClock.elapsedRealtime() / 1000)
                     }
                     
                     wsManager.sendMessage(telemetryJson.toString())
-                    updateNotification("NEXUS Aktif", "Terhubung. Baterai: $batteryPct%")
+                    updateNotification("NEXUS Aktif", "Terhubung. Baterai: ${getBatteryLevel()}%")
                     
                 } catch (e: Exception) {
                     e.printStackTrace()

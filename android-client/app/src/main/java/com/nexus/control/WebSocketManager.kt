@@ -3,8 +3,9 @@ package com.nexus.control
 import android.util.Log
 import okhttp3.*
 import java.util.concurrent.TimeUnit
+import org.json.JSONObject
 
-class WebSocketManager(private val serverUrl: String, private val deviceToken: String) {
+class WebSocketManager(private val serverUrl: String, private val deviceToken: String, val onCommandReceived: (JSONObject) -> Unit) {
     private var webSocket: WebSocket? = null
     private val client = OkHttpClient.Builder()
         .pingInterval(30, TimeUnit.SECONDS) 
@@ -15,9 +16,6 @@ class WebSocketManager(private val serverUrl: String, private val deviceToken: S
 
     fun connect() {
         isManuallyClosed = false
-        
-        // Menggunakan Header Authorization jika diperlukan server
-        // Atau tetap menggunakan Query Parameter (?token=) seperti di backend kita
         val request = Request.Builder()
             .url("$serverUrl/ws/device?token=$deviceToken")
             .build()
@@ -31,6 +29,14 @@ class WebSocketManager(private val serverUrl: String, private val deviceToken: S
 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 Log.d("NexusWS", "Pesan diterima: $text")
+                try {
+                    val json = JSONObject(text)
+                    if (json.optString("type") == "command") {
+                        onCommandReceived(json)
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
